@@ -4,6 +4,7 @@ import com.atel.disparos.campanha.Canal;
 import com.atel.disparos.campanha.infra.web.CampanhaRequest;
 import com.atel.disparos.contato.domain.Contato;
 import com.atel.disparos.contato.domain.ListaDestinatario;
+import com.atel.disparos.usuario.infra.web.dto.LoginRequest;
 import tools.jackson.databind.ObjectMapper;
 
 import java.net.URI;
@@ -22,6 +23,10 @@ public class Cli {
 
     public static void main(String[] args) {
         boolean continuar = true;
+        boolean logado = false;
+        while (!logado) {
+            logado = login();
+        }
 
         while (continuar) {
             System.out.println("Escolha: ");
@@ -56,16 +61,16 @@ public class Cli {
         System.out.println(enviar("POST", "/campanhas", campanha));
     }
 
-    private static void listarCampanha(){
+    private static void listarCampanha() {
         System.out.println(enviar("GET", "/campanhas", null));
     }
 
-    private static String enviar(String metodo, String caminho, Object corpo){
+    private static String enviar(String metodo, String caminho, Object corpo)  {
         try {
             HttpRequest.Builder request = HttpRequest.newBuilder()
-                    .uri(URI.create(BASE+caminho))
+                    .uri(URI.create(BASE + caminho))
                     .header("Content-Type", "application/json");
-            if(metodo.equals("GET")){
+            if (metodo.equals("GET")) {
                 request.GET();
             } else {
                 String json = mapper.writeValueAsString(corpo);
@@ -78,7 +83,7 @@ public class Cli {
         }
     }
 
-    private static void dispararCampanhaEmail(){
+    private static void dispararCampanhaEmail() {
         System.out.println("digite o id da campanha: ");
         String idCampanha = scanner.nextLine();
         System.out.println("digite o nome do contato para disparo: ");
@@ -96,7 +101,7 @@ public class Cli {
 
     }
 
-    private static void dispararCampanhaSMS(){
+    private static void dispararCampanhaSMS() {
         System.out.println("digite o id da campanha: ");
         String idCampanha = scanner.nextLine();
         System.out.println("digite o nome do contato para disparo: ");
@@ -115,5 +120,21 @@ public class Cli {
     }
 
 
+    private static boolean login() {
+        System.out.println("Email: ");
+        String email = scanner.nextLine();
+        System.out.println("Senha: ");
+        String senha = scanner.nextLine();
+
+        LoginRequest request = new LoginRequest(email, senha);
+        String resposta = enviar("POST", "/login", request);
+
+        if (resposta != null && resposta.contains("\"perfil\"")) {
+            System.out.println("Seja muito bem vindo");
+            return true;
+        }
+        System.out.println(resposta);
+        return false;
+    }
 
 }
