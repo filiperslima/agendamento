@@ -16,8 +16,10 @@ public record ResultadoImportacao(List<Contato> contatos, List<Contato> validos,
         invalidos = contatos.stream()
                 .filter( contato -> !contato.valido())
                 .toList();
+        Set<String> vistos = new HashSet<>();
         validos = contatos.stream()
-                .filter( contato -> contato.valido())
+                .filter(contato -> contato.valido())
+                .filter(contato -> vistos.add(contato.tipo() + "-" + contato.valor()))
                 .toList();
 
         duplicados = buscarDuplicados(contatos);
