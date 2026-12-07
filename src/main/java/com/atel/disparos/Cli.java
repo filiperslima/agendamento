@@ -30,9 +30,12 @@ public class Cli {
 
         while (continuar) {
             System.out.println("Escolha: ");
-            System.out.println("1 - Criar campanha: ");
-            System.out.println("2 - Lista campanha ");
+            System.out.println("1 - Criar campanha ");
+            System.out.println("2 - Listar campanhas ");
             System.out.println("3 - Disparar email ");
+            System.out.println("4 - Disparar SMS ");
+            System.out.println("5 - Agendar campanha ");
+            System.out.println("6 - Cancelar agendamento ");
             System.out.println("0 - Sair ");
             System.out.println("Digite uma opcao: ");
             String opcao = scanner.nextLine();
@@ -41,6 +44,8 @@ public class Cli {
                 case "2" -> listarCampanha();
                 case "3" -> dispararCampanhaEmail();
                 case "4" -> dispararCampanhaSMS();
+                case "5" -> agendarCampanha();
+                case "6" -> cancelarAgendamento();
                 case "0" -> continuar = false;
                 default -> System.out.println("opção invalida");
             }
@@ -65,13 +70,15 @@ public class Cli {
         System.out.println(enviar("GET", "/campanhas", null));
     }
 
-    private static String enviar(String metodo, String caminho, Object corpo)  {
+    private static String enviar(String metodo, String caminho, Object corpo) {
         try {
             HttpRequest.Builder request = HttpRequest.newBuilder()
                     .uri(URI.create(BASE + caminho))
                     .header("Content-Type", "application/json");
             if (metodo.equals("GET")) {
                 request.GET();
+            } else if (metodo.equals("DELETE")) {
+                request.DELETE();
             } else {
                 String json = mapper.writeValueAsString(corpo);
                 request.POST(HttpRequest.BodyPublishers.ofString(json));
@@ -135,6 +142,24 @@ public class Cli {
         }
         System.out.println(resposta);
         return false;
+    }
+
+    private static void agendarCampanha() {
+        System.out.println("Digite o id da campanha à ser disparada: ");
+        String idCampanha = scanner.nextLine();
+
+        System.out.println("digite a data e hora do disparo seguindo o formato (ex: 2026-12-07T10:00:00): ");
+        String dataHora = scanner.nextLine();
+
+        System.out.println(enviar("POST", "/campanhas/" + idCampanha + "/agendamento?dataHora=" + dataHora, null));
+    }
+
+    private static void cancelarAgendamento() {
+        System.out.println("Digite o id da campanha à ser cancelada: ");
+        String idCampanha = scanner.nextLine();
+
+        System.out.println(enviar("DELETE", "/campanhas/" + idCampanha + "/agendamento", null));
+        System.out.println("Agendamento cancelado com sucesso");
     }
 
 }
