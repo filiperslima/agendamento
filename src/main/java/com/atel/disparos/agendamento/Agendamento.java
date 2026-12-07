@@ -1,14 +1,16 @@
 package com.atel.disparos.agendamento;
 
-import com.atel.disparos.campanha.Campanha;
-import com.atel.disparos.contato.domain.ListaDestinatario;
-
 import java.time.LocalDateTime;
 
 public record Agendamento(
         Long id,
+        Long campanhaId,
         LocalDateTime dataHora,
         boolean ativo,
         LocalDateTime registradoEm
-        ) {
+) {
+
+    public Agendamento desativar() {
+        return new Agendamento(id, campanhaId, dataHora, false, registradoEm);
+    }
 }
