@@ -15,7 +15,7 @@ import java.util.Map;
 public class ContatoController {
 
     @GetMapping("/teste")
-    public Map<String, Object> testar() throws Exception{
+    public Map<String, Object> testar() throws Exception {
         List<Contato> contatos = List.of(
                 new Contato(1L, "Filipe", "filipe@filipe.com", Canal.EMAIL),
                 new Contato(2L, "Filipe", "filipe@filipe.com", Canal.WHATSAPP),
@@ -24,7 +24,7 @@ public class ContatoController {
 
         ResultadoImportacao resultadoImportacao = new ResultadoImportacao(contatos, null, null, null);
 
-        Path arquivo = Path.of("contatos.csv");
+        Path arquivo = Path.of("saida", "contatos.csv");
         new ContatoCsvExportador().exportar(resultadoImportacao.validos(), arquivo);
         return Map.of("resultadoImportacao", resultadoImportacao);
     }
